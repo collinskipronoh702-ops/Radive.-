@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RADIVE</title>
+<style>
+body{margin:0;font-family:Arial;background:#1e053d;color:#fff}
+.page{display:none;padding:20px;min-height:100vh;box-sizing:border-box}
+.active{display:block}
+.logo{font-size:42px;color:#f5c542;font-weight:bold;text-align:center;margin-top:40px}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;font-size:16px;font-weight:bold;margin-top:15px}
+.google{background:#fff;color:#000}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:20px 0;text-align:center;font-size:12px}
+.icon{background:#3b1470;padding:16px 4px;border-radius:16px;font-size:24px}
+.card{background:linear-gradient(135deg,#3b1470,#7b2ff7);padding:20px;border-radius:18px}
+#chat{height:55vh;overflow:auto;padding:10px 0}
+.msg{padding:12px;border-radius:14px;margin:8px 0;max-width:85%;line-height:1.5;white-space:pre-wrap}
+.me{background:#7b2ff7;margin-left:auto}
+.ai{background:#fff;color:#222}
+.row{display:flex;gap:8px}
+input{flex:1;padding:14px;border-radius:12px;border:0}
+.send{background:#f5c542;border:0;padding:0 18px;border-radius:12px;font-weight:bold}
+.nav{display:flex;justify-content:space-around;background:#2a0a55;padding:14px;border-radius:16px;margin-top:20px}
+</style></head><body>
+<div id="login" class="page active">
+<div class="logo">∞ RADIVE</div>
+<p style="text-align:center">Karibu to RADIVE<br>AI app for learning</p>
+<button id="googleBtn" class="btn google">Continue with Google</button>
+</div>
+<div id="home" class="page">
+<p>∞ RADIVE SUPER APP</p>
+<h1 id="hi">Hi, ready?</h1>
+<p>What shall we explore today?</p>
+<div class="row"><input id="search" placeholder="Search anything on RADIVE..."><button class="send" onclick="askFromSearch()">Ask</button></div>
+<div class="grid">
+<div><div class="icon">💰</div>Bonga</div><div><div class="icon">🛍️</div>Luk</div><div><div class="icon">📍</div>Bisa</div><div><div class="icon">📝</div>Jot</div><div><div class="icon">🏠</div>Funda</div>
+<div><div class="icon">👥</div>Hamwe</div><div><div class="icon">🎵</div>Tona</div><div><div class="icon">💬</div>Gese</div><div><div class="icon" onclick="show('chatPage')">📚</div>Libro</div><div><div class="icon">💜</div>Talo</div>
+</div>
+<div class="card"><b>RADIVE PREMIUM 👑</b><h2>Upgrade to RADIVE Gold</h2><p>Unlock exclusive features</p></div>
+<div class="nav"><span>🏠 Home</span><span onclick="show('chatPage')">🤖 AI</span><span>👤 Profile</span></div>
+</div>
+<div id="chatPage" class="page">
+<h2>∞ RADIVE AI</h2><p>Online, your teacher</p>
+<div id="chat"><div class="msg ai">Karibu! Ask me any learning question.</div></div>
+<div class="row"><input id="q" placeholder="Ask me anything..."><button class="send" onclick="sendMsg()">➤</button></div>
+<button class="btn" onclick="show('home')">Back Home</button>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {getFirestore,doc,setDoc} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDbuTr-9wbPp8JtThaSmmPXGAe1kw9I0XU",authDomain:"radive-13386.firebaseapp.com",projectId:"radive-13386",storageBucket:"radive-13386.firebasestorage.app",messagingSenderId:"323293888048",appId:"1:323293888048:web:b92a34c33857c5290637f5"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+document.getElementById("googleBtn").onclick=async()=>{const r=await signInWithPopup(auth,new GoogleAuthProvider());await setDoc(doc(db,"users",r.user.uid),{name:r.user.displayName,email:r.user.email,photo:r.user.photoURL},{merge:true});};
+onAuthStateChanged(auth,u=>{if(u){document.getElementById("hi").innerText="Hi "+u.displayName.split(" ")[0]+", ready?";show("home");}});
+window.show=id=>{document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");};
+window.askFromSearch=()=>{show("chatPage");document.getElementById("q").value=document.getElementById("search").value;sendMsg();};
+window.sendMsg=async()=>{
+const q=document.getElementById("q"),chat=document.getElementById("chat"),text=q.value.trim();if(!text)return;
+chat.innerHTML+='<div class="msg me">'+text+'</div>';q.value="";chat.innerHTML+='<div class="msg ai" id="wait">RADIVE is thinking...</div>';
+try{const r=await fetch("/.netlify/functions/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})});const d=await r.json();document.getElementById("wait").innerText=d.reply||d.error;}catch(e){document.getElementById("wait").innerText="Error: "+e.message;}
+};
+</script></body></html>
